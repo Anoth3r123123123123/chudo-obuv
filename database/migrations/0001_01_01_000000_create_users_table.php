@@ -8,13 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Роли пользователей
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
             $table->string('name', 50)->unique();
         });
 
-        // 2. Пользователи (вход по логину, телефону или email + пароль)
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->foreignId('role_id')->constrained('roles')->restrictOnDelete();
@@ -44,7 +42,6 @@ return new class extends Migration
             $table->integer('last_activity')->index();
         });
 
-        // 3. Категории и подкатегории (3НФ, с заделом под аксессуары)
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100)->unique();
@@ -57,13 +54,11 @@ return new class extends Migration
             $table->unique(['category_id', 'name']);
         });
 
-        // 4. Производители
         Schema::create('manufacturers', function (Blueprint $table) {
             $table->id();
             $table->string('name', 150)->unique();
         });
 
-        // 5. Товары (модели каталога, цена в рублях)
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->foreignId('subcategory_id')->constrained('subcategories')->restrictOnDelete();
@@ -76,13 +71,11 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 6. Справочник размеров (строка — подойдет и для обуви, и для аксессуаров)
         Schema::create('sizes', function (Blueprint $table) {
             $table->id();
             $table->string('size_value', 20)->unique();
         });
 
-        // 7. Товарные позиции (модель + размер + актуальный остаток)
         Schema::create('stock_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
@@ -91,7 +84,6 @@ return new class extends Migration
             $table->unique(['product_id', 'size_id']);
         });
 
-        // 8. Заказы
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
@@ -100,7 +92,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 9. Состав заказа (позиции с фиксацией цены на момент покупки)
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();

@@ -12,7 +12,6 @@ use Illuminate\Validation\Rule;
 
 class ShopController extends Controller
 {
-    // Каталог товаров (для гостей — без фильтров; для вошедших — поиск, фильтры, сортировка)
     public function catalog(Request $request)
     {
         $query = DB::table('products as p')
@@ -71,7 +70,6 @@ class ShopController extends Controller
         return view('catalog', compact('products', 'stockByProduct', 'categories', 'manufacturers'));
     }
 
-    // Вход и восстановление пароля
     public function loginForm()
     {
         return view('login');
@@ -131,7 +129,6 @@ class ShopController extends Controller
         return redirect()->route('catalog')->with('success', 'Вы вышли из системы.');
     }
 
-    // Корзина и оформление заказа
     public function cartAdd(Request $request)
     {
         $request->validate([
@@ -242,7 +239,6 @@ class ShopController extends Controller
         return redirect()->route('profile')->with('success', 'Заказ успешно оформлен!');
     }
 
-    // Профиль пользователя
     public function profile()
     {
         $user = Auth::user();
@@ -324,7 +320,6 @@ class ShopController extends Controller
         return back()->with('success', 'Пароль успешно изменён.');
     }
 
-    // Управление заказами (Менеджер и Администратор)
     public function orders()
     {
         abort_unless(Auth::user()->canManageOrders(), 403);
@@ -419,12 +414,12 @@ class ShopController extends Controller
         return redirect()->route('orders.index')->with('success', "Заказ №{$id} удалён, остатки возвращены на склад.");
     }
 
-    // Редактирование заказа (только Администратор)
     public function orderEdit(int $id)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
 
-        $order = DB::table('orders')->where('id', $id)->firstOrFail();
+        $order = DB::table('orders')->where('id', $id)->first();
+        abort_unless($order, 404);
         $items = DB::table('order_items as oi')
             ->join('stock_items as si', 'si.id', '=', 'oi.stock_item_id')
             ->join('products as p', 'p.id', '=', 'si.product_id')
@@ -454,6 +449,8 @@ class ShopController extends Controller
             'order_date' => ['required', 'date'],
         ]);
 
+        abort_unless(DB::table('orders')->where('id', $id)->exists(), 404);
+
         DB::table('orders')->where('id', $id)->update([
             'user_id' => $data['user_id'],
             'order_date' => Carbon::parse($data['order_date'])->format('Y-m-d H:i:s'),
@@ -466,6 +463,8 @@ class ShopController extends Controller
     public function orderAddItem(Request $request, int $id)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
+
+        abort_unless(DB::table('orders')->where('id', $id)->exists(), 404);
 
         $data = $request->validate([
             'stock_item_id' => ['required', 'integer', 'exists:stock_items,id'],
@@ -519,7 +518,8 @@ class ShopController extends Controller
 
         try {
             DB::transaction(function () use ($orderId, $itemId, $data) {
-                $item = DB::table('order_items')->where('id', $itemId)->where('order_id', $orderId)->firstOrFail();
+                $item = DB::table('order_items')->where('id', $itemId)->where('order_id', $orderId)->first();
+            abort_unless($item, 404);
                 $diff = $data['quantity'] - $item->quantity;
 
                 if ($diff > 0) {
@@ -547,7 +547,8 @@ class ShopController extends Controller
         abort_unless(Auth::user()->isAdmin(), 403);
 
         DB::transaction(function () use ($orderId, $itemId) {
-            $item = DB::table('order_items')->where('id', $itemId)->where('order_id', $orderId)->firstOrFail();
+            $item = DB::table('order_items')->where('id', $itemId)->where('order_id', $orderId)->first();
+            abort_unless($item, 404);
             DB::table('stock_items')->where('id', $item->stock_item_id)->increment('quantity', $item->quantity);
             DB::table('order_items')->where('id', $itemId)->delete();
             $this->recalcOrderTotal($orderId);

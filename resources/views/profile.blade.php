@@ -83,8 +83,18 @@
             <div style="margin-bottom:8px;"><label>Текущий пароль</label><br><input type="password" name="current_password" required style="width:100%;"></div>
             <div style="margin-bottom:8px;"><label>Новый пароль</label><br><input type="password" name="new_password" required style="width:100%;"></div>
             <div style="margin-bottom:12px;"><label>Повторите новый пароль</label><br><input type="password" name="new_password_confirmation" required style="width:100%;"></div>
-            <button class="btn" type="submit">Изменить пароль</button>
+            <button class="btn btn-primary" type="submit">Изменить пароль</button>
         </form>
+        <details style="margin-top:14px;">
+            <summary style="cursor:pointer; color:#3d7d7a; font-weight:700;">Восстановление пароля</summary>
+            <form method="POST" action="{{ route('password.reset.local') }}" style="margin-top:10px;">
+                @csrf
+                <input type="hidden" name="reset_identity" value="{{ $user->login }}">
+                <div style="margin-bottom:8px;"><label>Новый пароль</label><br><input type="password" name="new_password" required style="width:100%;"></div>
+                <div style="margin-bottom:10px;"><label>Повторите новый пароль</label><br><input type="password" name="new_password_confirmation" required style="width:100%;"></div>
+                <button class="btn btn-primary" type="submit">Восстановить пароль</button>
+            </form>
+        </details>
     </div>
 </div>
 

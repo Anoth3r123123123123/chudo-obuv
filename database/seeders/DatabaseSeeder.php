@@ -10,14 +10,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Роли
         DB::table('roles')->insert([
             ['id' => 1, 'name' => 'Администратор'],
             ['id' => 2, 'name' => 'Менеджер'],
             ['id' => 3, 'name' => 'Авторизованный пользователь'],
         ]);
 
-        // 2. Пользователи (пароль по умолчанию для всех: 123456)
         $defaultPassword = Hash::make('123456');
         DB::table('users')->insert([
             ['id' => 1, 'role_id' => 1, 'login' => 'isivanov', 'password' => $defaultPassword, 'last_name' => 'Иванов', 'first_name' => 'Иван', 'middle_name' => 'Сергеевич'],
@@ -42,14 +40,12 @@ class DatabaseSeeder extends Seeder
             ['id' => 20, 'role_id' => 3, 'login' => 'vnikolaev', 'password' => $defaultPassword, 'last_name' => 'Николаев', 'first_name' => 'Владимир', 'middle_name' => 'Иванович'],
         ]);
 
-        // 3. Категории
         DB::table('categories')->insert([
             ['id' => 1, 'name' => 'Детская обувь'],
             ['id' => 2, 'name' => 'Женская обувь'],
             ['id' => 3, 'name' => 'Мужская обувь'],
         ]);
 
-        // 4. Подкатегории
         DB::table('subcategories')->insert([
             ['id' => 1, 'category_id' => 1, 'name' => 'Кроссовки'],
             ['id' => 2, 'category_id' => 1, 'name' => 'Сапоги'],
@@ -64,7 +60,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 11, 'category_id' => 3, 'name' => 'Ботинки'],
         ]);
 
-        // 5. Производители
         DB::table('manufacturers')->insert([
             ['id' => 1, 'name' => 'Малыш-Спорт'],
             ['id' => 2, 'name' => 'Топ-Топ'],
@@ -84,7 +79,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 16, 'name' => 'Берестов'],
         ]);
 
-        // 6. Товары (31 модель)
         DB::table('products')->insert([
             ['id' => 1, 'subcategory_id' => 1, 'manufacturer_id' => 1, 'name' => 'Кроссовки детские «Звёздочка» экокожа', 'image' => 'IMG_KS_195217.png', 'composition' => 'Верх — экокожа (полиуретан на хлопковой основе), подкладка — хлопок 100%, подошва — ПВХ', 'description' => 'Кроссовки детские «Звёздочка» экокожа. Производитель: ООО «Малыш-Спорт», г. Смоленск', 'price' => 2190.00],
             ['id' => 2, 'subcategory_id' => 1, 'manufacturer_id' => 2, 'name' => 'Кроссовки детские «Гонщик» экокожа', 'image' => 'IMG_KS_195213.png', 'composition' => 'Верх — экокожа (микрофибра), подкладка — текстиль сетчатый (полиэстер), подошва — термопластичная резина (ТЭП)', 'description' => 'Кроссовки детские «Гонщик» экокожа. Производитель: Фабрика «Топ-Топ», г. Киров', 'price' => 2490.00],
@@ -119,7 +113,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 31, 'subcategory_id' => 11, 'manufacturer_id' => 10, 'name' => 'Ботинки зимние классические', 'image' => 'IMG_MB_191205.png', 'composition' => 'Верх — натуральная кожа, подкладка — натуральный мех, стелька — натуральный мех, подошва — ТЭП', 'description' => 'Выбор на каждый день — натуральная кожа, натуральный мех. Производитель: Дом обуви «Барбари», г. Новороссийск', 'price' => 15670.00],
         ]);
 
-        // 7. Размеры (35 размеров)
         DB::table('sizes')->insert([
             ['id' => 1, 'size_value' => '18'],
             ['id' => 2, 'size_value' => '19'],
@@ -158,7 +151,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 35, 'size_value' => '45'],
         ]);
 
-        // 8. Товарные позиции и остатки (92 позиции)
         DB::table('stock_items')->insert([
             ['id' => 1, 'product_id' => 1, 'size_id' => 3, 'quantity' => 20],
             ['id' => 2, 'product_id' => 1, 'size_id' => 4, 'quantity' => 20],
@@ -254,7 +246,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 92, 'product_id' => 31, 'size_id' => 31, 'quantity' => 30],
         ]);
 
-        // 9. Заказы (10 заказов)
         DB::table('orders')->insert([
             ['id' => 1, 'user_id' => 3, 'order_date' => '2026-04-02 12:00:00', 'total_amount' => 4980.00],
             ['id' => 2, 'user_id' => 17, 'order_date' => '2026-04-05 12:00:00', 'total_amount' => 32500.00],
@@ -268,7 +259,6 @@ class DatabaseSeeder extends Seeder
             ['id' => 10, 'user_id' => 17, 'order_date' => '2026-05-08 12:00:00', 'total_amount' => 44550.00],
         ]);
 
-        // 10. Состав заказов (30 позиций)
         DB::table('order_items')->insert([
             ['id' => 1, 'order_id' => 1, 'stock_item_id' => 1, 'quantity' => 1, 'unit_price' => 2190.00],
             ['id' => 2, 'order_id' => 1, 'stock_item_id' => 20, 'quantity' => 1, 'unit_price' => 2790.00],

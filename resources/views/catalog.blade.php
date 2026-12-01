@@ -55,7 +55,15 @@
                 <p class="muted" style="margin:6px 0;">{{ $p->description }}</p>
                 <p class="muted" style="margin:6px 0;"><strong>Состав:</strong> {{ $p->composition }}</p>
                 <p class="muted" style="margin:6px 0;">
-                    <strong>Доступные размеры:</strong>
+                    <strong>Размерный ряд:</strong>
+                    @if($items->isNotEmpty())
+                        {{ $items->pluck('size_value')->implode(', ') }}
+                    @else
+                        —
+                    @endif
+                </p>
+                <p class="muted" style="margin:6px 0;">
+                    <strong>Доступные для заказа размеры:</strong>
                     @if($availableItems->isNotEmpty())
                         {{ $availableItems->map(fn($i) => $i->size_value . ' (' . $i->quantity . ' шт.)')->implode(', ') }}
                     @else
